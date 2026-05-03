@@ -1,0 +1,34 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Register - CampusTrace{% endblock %}
+
+{% block landing_content %}
+<div class="animate-fade" style="max-width: 500px; margin: 4rem auto;">
+    <div class="glass-card">
+        <h2 style="font-size: 2rem; font-weight: 700; margin-bottom: 2rem; text-align: center;">Join <span style="color: var(--primary);">CampusTrace</span></h2>
+        <form method="POST">
+            {% csrf_token %}
+            {% for field in form %}
+                <div class="form-group">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}
+                        <div style="color: #ef4444; font-size: 0.8rem; margin-top: 0.25rem;">
+                            {{ field.errors }}
+                        </div>
+                    {% endif %}
+                    {% if field.help_text %}
+                         <div style="color: var(--text-muted); font-size: 0.75rem; margin-top: 0.25rem;">
+                            {{ field.help_text }}
+                        </div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+            <button type="submit" class="btn btn-primary" style="width: 100%; padding: 1rem; margin-top: 1rem;">Register Account</button>
+        </form>
+        <p style="margin-top: 2rem; text-align: center; color: var(--text-muted);">
+            Already have an account? <a href="{% url 'login' %}" style="color: var(--primary); text-decoration: none;">Login here</a>
+        </p>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,71 @@
+==============================================================
+CampusTrace (Campus Lost & Found) - Detailed Project Report
+==============================================================
+
+1. PROJECT OVERVIEW & TECH STACK
+--------------------------------------------------------------
+We are building "CampusTrace", a sophisticated and modern web application to help university/college students track and recover their lost items or report items they have found.
+
+**Tech Stack:**
+- **Backend:** Django (Python Web Framework)
+- **Database:** SQLite (Django's default, robust enough for our current data models)
+- **Frontend / Styling:** HTML5 with custom Vanilla CSS. We utilized a premium "Glassmorphism" aesthetic characterized by frosted glass elements, translucent backgrounds, vibrant accent colors, and smooth micro-animations. We also use FontAwesome for intuitive iconography.
+- **Tools:** Python's built-in `difflib` for text similarity matching.
+
+2. FEATURES IMPLEMENTED & FUNCTIONS CREATED
+--------------------------------------------------------------
+The system currently boasts the following core features:
+
+- **Authentication System:** Users can register, log in, and log out securely.
+- **Reporting System:**
+  - `report_lost(request)`: Renders a form and handles POST requests to save a new `Item` with status='Lost'.
+  - `report_found(request)`: Renders a form and handles POST requests to save a new `Item` with status='Found'.
+- **Browsing & Search:**
+  - `item_list(request)`: Fetches all unresolved items. Supports filtering by category and status, and searching by keyword across title, description, and location.
+- **Smart Matching System:**
+  - `get_matches(item)`: This is the brains behind the application. It takes a given item and searches the database for items of the *opposite* status but *same* category. It uses `difflib.SequenceMatcher` to calculate the string similarity ratio between titles. If similarity is >40% (0.4), it flags it as a potential match.
+- **Dashboard & Profile Management:**
+  - `dashboard(request)`: Provides an overview of the user's active items, categorized counts, and alerts them of potential matches.
+  - `profile(request)`: Shows a historical view of all their reported lost/found items.
+  - `matches_view(request)`: A dedicated page listing all potential matches for the user's unresolved items.
+- **Claiming System (Latest Addition):**
+  - `claim_item(request, pk)`: Allows users to submit a `Claim` (with proof details) for an item they believe is theirs or they have found. It validates that the user isn't claiming their own item and prevents duplicate claims.
+  - **Admin Approval Workflow:** We extended Django's Admin Panel (`core/admin.py`) with custom actions `approve_claims` and `deny_claims`. Approving a claim automatically updates the item's `is_resolved` status to `True`.
+
+3. HOW OUR DATA FLOWS
+--------------------------------------------------------------
+1. **Input:** A user fills out a form on the frontend (e.g., reporting an item or submitting a claim).
+2. **Routing:** The request is sent to a specific URL (defined in `urls.py`), which routes it to the corresponding View function (in `views.py`).
+3. **Processing & DB Interaction:** 
+   - The View validates the data (often using Django Forms like `ItemForm`).
+   - The data is saved to the SQLite Database via Django's ORM (Object-Relational Mapper) into models like `User`, `Item`, or `Claim`.
+   - For matches, the view queries the database, runs the `difflib` similarity check in Python memory, and structures the results.
+4. **Rendering Output:** The View passes a context dictionary (containing the queried database records or match lists) to a Django Template (`.html` file).
+5. **Presentation:** The template engine dynamically injects this data into our sleek Glassmorphism UI, returning the final HTML to the user's browser.
+
+4. OUR NAVIGATION STRUCTURE
+--------------------------------------------------------------
+The application uses a clean, two-tier navigation structure:
+
+**For Unauthenticated Users (Landing Page):**
+- Home
+- Explore (Public item list)
+- Login / Register
+
+**For Authenticated Users (Dashboard/Sidebar):**
+The UI transforms into a web-app layout with a topbar (showing breadcrumbs and the user's avatar) and a fixed left sidebar with the following tabs:
+1. **Dashboard:** (`fa-th-large`) Overview and quick stats.
+2. **Report Lost:** (`fa-search-plus`) Form to report missing items.
+3. **Report Found:** (`fa-box-open`) Form to report discovered items.
+4. **View Items:** (`fa-stream`) The main explorer with search and filters.
+5. **Matches:** (`fa-handshake`) Dedicated hub for AI-assisted potential item matches.
+6. **Profile:** (`fa-user`) The user's personal item history.
+7. **Logout:** (`fa-sign-out-alt`) Safely end the session.
+
+5. THE "BEST THING TILL YET"
+--------------------------------------------------------------
+The absolute best feature of our platform is the combination of the **Smart Matching Algorithm** with the **Glassmorphism Design System**. 
+
+Instead of forcing users to endlessly scroll through lists of lost and found items, CampusTrace actively works for them in the background. If John loses an "iPhone 13 with a blue case" and Sarah finds a "Blue iPhone 13", the system automatically detects the semantic similarity and alerts John on his dashboard immediately. 
+
+Pairing this intelligent, proactive backend logic with a visually stunning, premium frontend (smooth fades, frosted glass panels, and vibrant interactive states) makes the application feel incredibly modern, reliable, and "alive."

@@ -1,0 +1,35 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Home - CampusTrace{% endblock %}
+
+{% block landing_content %}
+<div class="animate-fade" style="text-align: center; margin-top: 5rem;">
+    <h1 style="font-size: 4rem; font-weight: 800; margin-bottom: 2rem;">
+        Lost it? <span style="color: var(--primary);">Found it?</span> Trace it.
+    </h1>
+    <p style="font-size: 1.25rem; color: var(--text-muted); max-width: 700px; margin: 0 auto 3rem;">
+        The central hub for managing lost and found items on campus. Join our community to help reunite belongings with their owners.
+    </p>
+    
+    <div style="display: flex; gap: 1.5rem; justify-content: center;">
+        <a href="{% url 'register' %}" class="btn btn-primary" style="padding: 1rem 2.5rem; font-size: 1.1rem;">Get Started</a>
+        <a href="{% url 'item_list' %}" class="btn btn-outline" style="padding: 1rem 2.5rem; font-size: 1.1rem;">View All Items</a>
+    </div>
+
+    <div class="stats-grid" style="margin-top: 8rem;">
+        <div class="glass-card stat-item">
+            <div class="stat-value" style="color: #ef4444;">{{ total_lost }}</div>
+            <div class="stat-label">Lost Items</div>
+        </div>
+        <div class="glass-card stat-item">
+            <div class="stat-value" style="color: #22c55e;">{{ total_found }}</div>
+            <div class="stat-label">Found Items</div>
+        </div>
+        <div class="glass-card stat-item">
+            <div class="stat-value" style="color: var(--primary);">42</div>
+            <div class="stat-label">Total Reports</div>
+        </div>
+    </div>
+</div>
+{% endblock %}

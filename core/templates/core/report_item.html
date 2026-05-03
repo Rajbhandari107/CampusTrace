@@ -1,0 +1,44 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Report {{ status }} Item - CampusTrace{% endblock %}
+
+{% block content %}
+<div class="animate-fade" style="max-width: 800px; margin: 0 auto;">
+    <div style="margin-bottom: 2rem;">
+        <h2 style="font-size: 2rem; font-weight: 800;">Report <span style="{% if status == 'Lost' %}color: #ef4444;{% else %}color: #22c55e;{% endif %}">{{ status }}</span> Item</h2>
+        <p style="color: var(--text-muted);">Please provide as much detail as possible to help with matching.</p>
+    </div>
+
+    <div class="glass-card">
+        
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            {% if form.non_field_errors %}
+                <div style="background: rgba(239, 68, 68, 0.1); color: #ef4444; padding: 1rem; border-radius: 0.75rem; border: 1px solid #ef4444; margin-bottom: 2rem;">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                {% for field in form %}
+                    <div class="form-group {% if field.name == 'title' or field.name == 'description' or field.name == 'location' or field.name == 'image' %}full-width{% endif %}" style="{% if field.name == 'title' or field.name == 'description' or field.name == 'location' or field.name == 'image' %}grid-column: span 2;{% endif %}">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}
+                            <div style="color: #ef4444; font-size: 0.8rem; margin-top: 0.25rem;">
+                                {{ field.errors }}
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+
+            <div style="margin-top: 2rem; display: flex; gap: 1rem;">
+                <button type="submit" class="btn btn-primary" style="flex: 2; padding: 1rem;">Submit Report</button>
+                <a href="{% url 'dashboard' %}" class="btn btn-outline" style="flex: 1; padding: 1rem; text-align: center;">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

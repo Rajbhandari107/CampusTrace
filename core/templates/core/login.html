@@ -1,0 +1,31 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Login - CampusTrace{% endblock %}
+
+{% block landing_content %}
+<div class="animate-fade" style="max-width: 500px; margin: 4rem auto;">
+    <div class="glass-card">
+        <h2 style="font-size: 20px; font-weight: 700; margin-bottom: 2rem; text-align: center;">Welcome <span style="color: var(--primary);">Back</span></h2>
+        <form method="POST">
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+                <div style="background: rgba(239, 68, 68, 0.1); color: #ef4444; padding: 0.75rem; border-radius: 0.75rem; margin-bottom: 1.5rem; text-align: center; border: 1px solid #ef4444;">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+            <div class="form-group">
+                <label for="id_username">Username</label>
+                <input type="text" name="username" required id="id_username" placeholder="Enter your username">
+            </div>
+            <div class="form-group">
+                <label for="id_password">Password</label>
+                <input type="password" name="password" required id="id_password" placeholder="••••••••">
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%; padding: 1rem; margin-top: 1rem;">Sign In</button>
+        </form>
+        <p style="margin-top: 2rem; text-align: center; color: var(--text-muted);">
+            Don't have an account? <a href="{% url 'register' %}" style="color: var(--primary); text-decoration: none;">Join here</a>
+        </p>
+    </div>
+</div>
+{% endblock %}

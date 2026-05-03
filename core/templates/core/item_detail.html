@@ -1,0 +1,101 @@
+{% extends 'core/base.html' %}
+
+{% block title %}{{ item.title }} - CampusTrace{% endblock %}
+
+{% block content %}
+<div class="animate-fade">
+    <div style="margin-bottom: 2.5rem; display: flex; align-items: center; gap: 1rem; border-bottom: 1px solid var(--glass-border); padding-bottom: 1.5rem;">
+        <a href="{% url 'item_list' %}" style="color: var(--text-muted); text-decoration: none;"><i class="fas fa-arrow-left"></i> Back to Items</a>
+        <h2 style="font-size: 2rem; font-weight: 800; margin-left: 1rem;">Item <span style="color: var(--primary);">Details</span></h2>
+    </div>
+    <div style="display: flex; gap: 2.5rem; flex-wrap: wrap;">
+        <!-- Left Column: Image -->
+        <div style="flex: 1; min-width: 350px;">
+            <div class="glass-card" style="padding: 1rem;">
+                {% if item.image %}
+                    <img id="detail-img" src="{{ item.image.url }}" alt="{{ item.title }}" style="width: 100%; border-radius: 1rem; border: 1px solid var(--glass-border); transition: transform 0.3s ease;">
+                {% else %}
+                    <div style="width: 100%; height: 300px; background: rgba(30, 41, 59, 0.5); display: flex; align-items: center; justify-content: center; border-radius: 1rem;">
+                        <i class="fas fa-camera" style="font-size: 5rem; color: #334155;"></i>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Right Column: Details -->
+        <div style="flex: 1.5; min-width: 350px;">
+            <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
+                <span class="badge {% if item.status == 'Lost' %}badge-lost{% else %}badge-found{% endif %}" style="font-size: 0.9rem; padding: 0.5rem 1rem;">{{ item.status }}</span>
+                <span style="color: var(--text-muted); font-size: 1rem;"><i class="far fa-calendar-alt"></i> {{ item.date }}</span>
+            </div>
+
+            <h1 style="font-size: 3rem; font-weight: 800; margin-bottom: 1rem;">{{ item.title }}</h1>
+            
+            <div class="glass-card" style="margin-bottom: 2rem;">
+                <h4 style="color: var(--text-muted); margin-bottom: 0.75rem;"><i class="fas fa-align-left"></i> Description</h4>
+                <p style="font-size: 1.1rem; line-height: 1.8;">{{ item.description }}</p>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 3rem;">
+                <div class="glass-card" style="padding: 1.5rem;">
+                    <h5 style="color: var(--text-muted); margin-bottom: 0.5rem;"><i class="fas fa-tag"></i> Category</h5>
+                    <p style="font-weight: 600;">{{ item.category }}</p>
+                </div>
+                <div class="glass-card" style="padding: 1.5rem;">
+                    <h5 style="color: var(--text-muted); margin-bottom: 0.5rem;"><i class="fas fa-map-pin"></i> Location</h5>
+                    <p style="font-weight: 600;">{{ item.location }}</p>
+                </div>
+            </div>
+
+            <div class="glass-card" style="border-color: var(--primary); background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), transparent);">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <h4 style="margin-bottom: 0.25rem;">Interested in this item?</h4>
+                        <p style="color: var(--text-muted); font-size: 0.9rem;">Contact the reporter to arrange a return.</p>
+                    </div>
+                    {% if user.is_authenticated %}
+                        <div style="display: flex; gap: 1rem; align-items: center;">
+                            <a href="mailto:{{ item.user.email }}" class="btn btn-primary">
+                                <i class="far fa-envelope"></i> Contact Reporter
+                            </a>
+                            {% if item.user != user and not item.is_resolved %}
+                                {% if user_claim %}
+                                    <span class="btn btn-outline" style="cursor: default; opacity: 0.8;">
+                                        Claim: {{ user_claim.status }}
+                                    </span>
+                                {% else %}
+                                    <a href="{% url 'claim_item' item.pk %}" class="btn btn-primary" style="background: #10b981; border-color: #10b981;">
+                                        <i class="fas fa-hand-paper"></i> Claim Item
+                                    </a>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="btn btn-outline">Login to Contact or Claim</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Potential Matches Section -->
+    {% if matches %}
+        <div style="margin-top: 5rem;">
+            <h2 style="font-size: 2rem; font-weight: 700; margin-bottom: 2rem;"><i class="fas fa-magic" style="color: var(--primary);"></i> Smart <span style="color: var(--primary);">Matches</span></h2>
+            <div class="items-grid">
+                {% for match in matches %}
+                    <div class="glass-card item-card animate-fade">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
+                            <span class="badge {% if match.status == 'Lost' %}badge-lost{% else %}badge-found{% endif %}">{{ match.status }}</span>
+                            <span style="color: var(--text-muted); font-size: 0.8rem;">Potential Match</span>
+                        </div>
+                        <h3 style="margin-bottom: 0.5rem;">{{ match.title }}</h3>
+                        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem;">{{ match.location }}</p>
+                        <a href="{% url 'item_detail' match.pk %}" class="btn btn-outline" style="text-align: center; font-size: 0.9rem;">View This Match</a>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

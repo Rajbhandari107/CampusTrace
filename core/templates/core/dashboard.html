@@ -1,0 +1,208 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Dashboard - CampusTrace{% endblock %}
+
+{% block content %}
+<div class="animate-fade">
+    <!-- Summary Stats -->
+    <div class="summary-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+        <div class="glass-card summary-card animate-fade" style="animation-delay: 0.1s;">
+            <div class="summary-icon" style="background: rgba(239, 68, 68, 0.1); color: #ef4444;">
+                <i class="fas fa-search"></i>
+            </div>
+            <div class="summary-details">
+                <h4>Total Lost</h4>
+                <div class="value">{{ lost_count }}</div>
+            </div>
+        </div>
+        <div class="glass-card summary-card animate-fade" style="animation-delay: 0.2s;">
+            <div class="summary-icon" style="background: rgba(34, 197, 94, 0.1); color: #22c55e;">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="summary-details">
+                <h4>Total Found</h4>
+                <div class="value">{{ found_count }}</div>
+            </div>
+        </div>
+        <div class="glass-card summary-card animate-fade" style="animation-delay: 0.3s;">
+            <div class="summary-icon" style="background: rgba(139, 92, 246, 0.1); color: #8b5cf6;">
+                <i class="fas fa-magic"></i>
+            </div>
+            <div class="summary-details">
+                <h4>Total Matches</h4>
+                <div class="value">{{ total_matches }}</div>
+            </div>
+        </div>
+        <div class="glass-card summary-card animate-fade" style="animation-delay: 0.4s;">
+            <div class="summary-icon" style="background: rgba(245, 158, 11, 0.1); color: #f59e0b;">
+                <i class="fas fa-file-signature"></i>
+            </div>
+            <div class="summary-details">
+                <h4>Total Claims</h4>
+                <div class="value">{{ total_claims }}</div>
+            </div>
+        </div>
+    </div>
+
+    {% if user.is_superuser %}
+    <div class="glass-card" style="margin-top: 2rem; border-color: rgba(239, 68, 68, 0.5);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <h3 style="font-weight: 800; color: #ef4444;"><i class="fas fa-shield-alt"></i> Admin Control: Pending Claims</h3>
+        </div>
+        
+        {% if admin_pending_claims %}
+            <div style="overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                    <thead>
+                        <tr style="border-bottom: 1px solid var(--glass-border); color: var(--text-muted);">
+                            <th style="padding: 1rem;">Item</th>
+                            <th style="padding: 1rem;">Reported By</th>
+                            <th style="padding: 1rem;">Claimed By</th>
+                            <th style="padding: 1rem;">Proof / Details</th>
+                            <th style="padding: 1rem; text-align: right;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for claim in admin_pending_claims %}
+                            <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                                <td style="padding: 1rem;">
+                                    <div style="font-weight: 600;"><a href="{% url 'item_detail' claim.item.pk %}" style="color: var(--text-white); text-decoration: none;">{{ claim.item.title }}</a></div>
+                                    <div style="font-size: 0.8rem; color: var(--text-muted);">{{ claim.item.status }}</div>
+                                </td>
+                                <td style="padding: 1rem;">{{ claim.item.user.username }}</td>
+                                <td style="padding: 1rem;">{{ claim.user.username }}</td>
+                                <td style="padding: 1rem;">
+                                    <div style="font-size: 0.9rem;">{{ claim.message }}</div>
+                                    {% if claim.additional_details %}
+                                        <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.5rem;"><strong>Extra:</strong> {{ claim.additional_details }}</div>
+                                    {% endif %}
+                                </td>
+                                <td style="padding: 1rem; text-align: right;">
+                                    <a href="{% url 'approve_claim' claim.pk %}" class="btn" style="background: rgba(34, 197, 94, 0.2); color: #4ade80; border: 1px solid #22c55e; padding: 0.4rem 0.8rem; font-size: 0.8rem; margin-right: 0.5rem;">Approve</a>
+                                    <a href="{% url 'reject_claim' claim.pk %}" class="btn" style="background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid #ef4444; padding: 0.4rem 0.8rem; font-size: 0.8rem;">Reject</a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p style="text-align: center; color: var(--text-muted); padding: 2rem;">No pending claims right now.</p>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; margin-top: 2rem;">
+        <!-- Recent Activity -->
+        <div class="glass-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                <h3 style="font-weight: 700;">Recent Activity</h3>
+                <a href="{% url 'profile' %}" style="color: var(--primary); text-decoration: none; font-size: 0.9rem;">View All</a>
+            </div>
+            
+            {% if recent_items %}
+                <div style="display: flex; flex-direction: column; gap: 1rem;">
+                    {% for item in recent_items %}
+                        <div style="display: flex; align-items: center; justify-content: space-between; padding: 1rem; background: rgba(0,0,0,0.2); border-radius: 1rem; border: 1px solid var(--glass-border);">
+                            <div style="display: flex; align-items: center; gap: 1rem;">
+                                <div style="width: 48px; height: 48px; border-radius: 0.75rem; background: #1e293b; display: flex; align-items: center; justify-content: center;">
+                                    <i class="fas {% if item.status == 'Lost' %}fa-search{% else %}fa-box-open{% endif %}" style="color: {% if item.status == 'Lost' %}#ef4444{% else %}#22c55e{% endif %};"></i>
+                                </div>
+                                <div>
+                                    <div style="font-weight: 600;">{{ item.title }}</div>
+                                    <div style="font-size: 0.8rem; color: var(--text-muted);">{{ item.location }} • {{ item.date }}</div>
+                                </div>
+                            </div>
+                            <span class="badge {% if item.status == 'Lost' %}badge-lost{% else %}badge-found{% endif %}">{{ item.status }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p style="text-align: center; color: var(--text-muted); padding: 2rem;">No items reported yet.</p>
+            {% endif %}
+        </div>
+
+        <!-- My Submitted Claims -->
+        <div class="glass-card" style="margin-top: 2rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                <h3 style="font-weight: 700;">My Submitted Claims</h3>
+            </div>
+            
+            {% if my_claims %}
+                <div style="display: flex; flex-direction: column; gap: 1rem;">
+                    {% for claim in my_claims %}
+                        <div style="display: flex; align-items: center; justify-content: space-between; padding: 1rem; background: rgba(0,0,0,0.2); border-radius: 1rem; border: 1px solid var(--glass-border);">
+                            <div>
+                                <div style="font-weight: 600;">{{ claim.item.title }}</div>
+                                <div style="font-size: 0.8rem; color: var(--text-muted);">Claimed on {{ claim.created_at|date:"M d, Y" }}</div>
+                            </div>
+                            <span class="badge {% if claim.status == 'Approved' %}badge-found{% elif claim.status == 'Rejected' %}badge-lost{% else %}badge-pending{% endif %}" style="padding: 0.5rem 1rem;">{{ claim.status }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p style="text-align: center; color: var(--text-muted); padding: 2rem;">You haven't submitted any claims yet.</p>
+            {% endif %}
+        </div>
+        </div>
+
+        <!-- Alerts Section -->
+        <div>
+            <div class="glass-card" style="margin-bottom: 2rem; border-color: rgba(245, 158, 11, 0.3);">
+                <h3 style="font-weight: 700; margin-bottom: 1.5rem;"><i class="fas fa-bell" style="color: #f59e0b;"></i> Alerts</h3>
+                
+                <div style="display: flex; flex-direction: column; gap: 1rem;">
+                    {% if matches %}
+                        {% for match in matches %}
+                            <div style="padding: 1rem; background: rgba(139, 92, 246, 0.1); border-left: 4px solid #8b5cf6; border-radius: 0.5rem;">
+                                <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.25rem;">New Match Found</div>
+                                <div><strong>{{ match.matched_item.title }}</strong> might be your {{ match.my_item.title }}!</div>
+                                <a href="{% url 'item_detail' match.matched_item.pk %}" style="font-size: 0.8rem; color: #8b5cf6; text-decoration: none; margin-top: 0.5rem; display: inline-block;">View Item →</a>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    {% if recent_claims %}
+                        {% for claim in recent_claims %}
+                            <div style="padding: 1rem; background: rgba(245, 158, 11, 0.1); border-left: 4px solid #f59e0b; border-radius: 0.5rem;">
+                                <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.25rem;">Claim Pending Review</div>
+                                <div><strong>{{ claim.user.username }}</strong> claimed your item: {{ claim.item.title }}</div>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    {% for claim in my_claims %}
+                        {% if claim.status == 'Approved' %}
+                            <div style="padding: 1rem; background: rgba(34, 197, 94, 0.1); border-left: 4px solid #22c55e; border-radius: 0.5rem;">
+                                <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.25rem;">Claim Approved!</div>
+                                <div>Your claim for <strong>{{ claim.item.title }}</strong> has been approved.</div>
+                            </div>
+                        {% elif claim.status == 'Rejected' %}
+                            <div style="padding: 1rem; background: rgba(239, 68, 68, 0.1); border-left: 4px solid #ef4444; border-radius: 0.5rem;">
+                                <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.25rem;">Claim Rejected</div>
+                                <div>Unfortunately, your claim for <strong>{{ claim.item.title }}</strong> was rejected.</div>
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if not matches and not recent_claims and not my_claims %}
+                        <p style="color: var(--text-muted); font-size: 0.9rem;">No new alerts at the moment.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="glass-card">
+                <h3 style="font-weight: 700; margin-bottom: 1.5rem;">Quick Actions</h3>
+                <div style="display: flex; flex-direction: column; gap: 1rem;">
+                    <a href="{% url 'report_lost' %}" class="btn btn-outline" style="display: block; text-align: center; border-color: rgba(239, 68, 68, 0.4); color: #f87171;">
+                        <i class="fas fa-plus"></i> Report Lost
+                    </a>
+                    <a href="{% url 'report_found' %}" class="btn btn-primary" style="display: block; text-align: center;">
+                        <i class="fas fa-check"></i> Report Found
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

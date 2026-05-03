@@ -1,0 +1,88 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}CampusTrace{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    {% if user.is_authenticated %}
+        <div class="dashboard-wrapper">
+            <!-- Sidebar -->
+            <aside class="sidebar glass animate-fade">
+                <a href="{% url 'home' %}" class="sidebar-logo">CampusTrace</a>
+                <ul class="sidebar-links">
+                    <li><a href="{% url 'dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}"><i class="fas fa-th-large"></i> Dashboard</a></li>
+                    <li><a href="{% url 'report_lost' %}" class="{% if request.resolver_match.url_name == 'report_lost' %}active{% endif %}"><i class="fas fa-search-plus"></i> Report Lost</a></li>
+                    <li><a href="{% url 'report_found' %}" class="{% if request.resolver_match.url_name == 'report_found' %}active{% endif %}"><i class="fas fa-box-open"></i> Report Found</a></li>
+                    <li><a href="{% url 'item_list' %}" class="{% if request.resolver_match.url_name == 'item_list' %}active{% endif %}"><i class="fas fa-stream"></i> View Items</a></li>
+                    <li><a href="{% url 'matches' %}" class="{% if request.resolver_match.url_name == 'matches' %}active{% endif %}"><i class="fas fa-handshake"></i> Matches</a></li>
+                    <li><a href="{% url 'profile' %}" class="{% if request.resolver_match.url_name == 'profile' %}active{% endif %}"><i class="fas fa-user"></i> Profile</a></li>
+                </ul>
+                <div style="margin-top: auto; padding-top: 2rem; border-top: 1px solid var(--glass-border);">
+                    <a href="{% url 'logout' %}" class="btn btn-outline" style="width: 100%; text-align: center;">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </a>
+                </div>
+            </aside>
+
+            <!-- Main UI -->
+            <div style="flex: 1;">
+                <header class="topbar glass">
+                    <div style="font-weight: 500; color: var(--text-muted);">
+                        CampusTrace / <span style="color: var(--text-white);">{% if request.resolver_match.url_name == 'dashboard' %}Stats Overview{% else %}{{ request.resolver_match.url_name|title }}{% endif %}</span>
+                    </div>
+                    <div class="user-widget">
+                        <div class="user-avatar">{{ user.username.0|upper }}</div>
+                        <span style="font-weight: 500;">{{ user.username }}</span>
+                        <i class="fas fa-chevron-down" style="font-size: 0.7rem; color: var(--text-muted);"></i>
+                    </div>
+                </header>
+
+                <main class="main-content">
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="glass-card animate-fade" style="margin-bottom: 2rem; padding: 1rem; border-color: var(--primary); background: rgba(99, 102, 241, 0.1);">
+                                <i class="fas fa-info-circle"></i> {{ message }}
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                    {% block content %}{% endblock %}
+                </main>
+            </div>
+        </div>
+    {% else %}
+        <nav class="glass">
+            <div class="container nav-content">
+                <a href="{% url 'home' %}" class="logo">CampusTrace</a>
+                <div class="nav-links">
+                    <a href="{% url 'home' %}">Home</a>
+                    <a href="{% url 'item_list' %}">Explore</a>
+                    <a href="{% url 'login' %}">Login</a>
+                    <a href="{% url 'register' %}" class="btn btn-primary" style="margin-left: 20px;">Register</a>
+                </div>
+            </div>
+        </nav>
+
+        <main class="container" style="padding-top: 4rem;">
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="glass-card" style="margin-bottom: 2rem; padding: 1rem; border-color: var(--primary);">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+            {% block landing_content %}{% endblock %}
+        </main>
+    {% endif %}
+
+    <footer style="margin-top: 5rem; padding: 3rem 0; background: rgba(0,0,0,0.3);">
+        <div class="container" style="text-align: center; color: var(--text-muted);">
+            <p>&copy; 2026 CampusTrace - Lost & Found Management System</p>
+        </div>
+    </footer>
+</body>
+</html>
